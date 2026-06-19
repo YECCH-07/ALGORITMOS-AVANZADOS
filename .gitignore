@@ -1,4 +1,12 @@
-# LaTeX
+# Documentos LaTeX y entregas (no se suben al repo)
+entrega1*/
+entrega2*/
+entrega3*/
+diapositivas/
+prompts/
+CLAUDE.md
+SIGUIENTES_PASOS.md
+referencias/
 *.aux
 *.bbl
 *.blg
