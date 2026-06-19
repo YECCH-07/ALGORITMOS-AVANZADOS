@@ -1,0 +1,599 @@
+%==================================================================
+% Diapositivas Entrega N°1 - Estado del Arte
+% Proyecto: Algoritmos SSSP en Redes Viales Reales
+% Cantidad objetivo: ~25 diapositivas
+%==================================================================
+
+\documentclass[10pt,aspectratio=169]{beamer}
+
+% ---------- MODO PRESENTADOR ----------
+% Para generar PDF con notas del orador al lado, descomenta UNA línea:
+%\setbeameroption{show notes}                       % notas en página separada
+%\setbeameroption{show notes on second screen=right}% notas al lado (requiere pdfpc o similar)
+%\setbeameroption{show only notes}                  % SÓLO las notas (handout privado)
+
+% Tema visual moderno
+\usetheme{metropolis}
+\usecolortheme{default}
+
+\usepackage[spanish,es-tabla]{babel}
+% LuaLaTeX ya es UTF-8 nativo: NO usar inputenc ni T1 fontenc
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{fontawesome5}
+\usepackage{colortbl}
+\usetikzlibrary{graphs,graphdrawing,positioning,arrows.meta,shapes.geometric,decorations.pathmorphing,calc,backgrounds}
+
+\graphicspath{{../graficos/}}
+
+\newcommand{\bigO}{\mathcal{O}}
+
+%---------- PALETA INSTITUCIONAL UNSAAC ----------
+\definecolor{unsaacred}{HTML}{BF3535}
+\definecolor{unsaacdark}{HTML}{7A1F1F}
+\definecolor{unsaacgold}{HTML}{D4A24C}
+\definecolor{unsaacgray}{HTML}{3F3F3F}
+\definecolor{unsaacbg}{HTML}{FBF7F2}
+
+% Aplicación al tema metropolis
+\setbeamercolor{normal text}{fg=unsaacgray, bg=white}
+\setbeamercolor{alerted text}{fg=unsaacred}
+\setbeamercolor{example text}{fg=unsaacdark}
+
+\setbeamercolor{frametitle}{bg=unsaacred, fg=white}
+\setbeamercolor{title separator}{fg=unsaacgold}
+
+\setbeamercolor{progress bar}{fg=unsaacred, bg=unsaacred!20}
+\setbeamercolor{progress bar in head/foot}{fg=unsaacred, bg=unsaacred!20}
+\setbeamercolor{progress bar in section page}{fg=unsaacred, bg=unsaacred!20}
+
+\setbeamercolor{palette primary}{bg=unsaacred, fg=white}
+\setbeamercolor{palette secondary}{bg=unsaacdark, fg=white}
+\setbeamercolor{palette tertiary}{bg=unsaacgray, fg=white}
+\setbeamercolor{section title}{fg=unsaacred}
+
+\setbeamercolor{block title}{bg=unsaacred!15, fg=unsaacdark}
+\setbeamercolor{block body}{bg=unsaacred!5, fg=unsaacgray}
+\setbeamercolor{block title alerted}{bg=unsaacred, fg=white}
+\setbeamercolor{block body alerted}{bg=unsaacred!10, fg=unsaacgray}
+\setbeamercolor{block title example}{bg=unsaacgold!30, fg=unsaacdark}
+\setbeamercolor{block body example}{bg=unsaacgold!10, fg=unsaacgray}
+
+\setbeamercolor{itemize item}{fg=unsaacred}
+\setbeamercolor{itemize subitem}{fg=unsaacdark}
+\setbeamercolor{enumerate item}{fg=unsaacred}
+\setbeamercolor{description item}{fg=unsaacred}
+
+% Metadatos
+\title{Análisis Comparativo de Algoritmos\\ de Caminos Más Cortos en Redes Viales Reales}
+\subtitle{Dijkstra, A*, Bellman-Ford y sus Variantes Bidireccionales}
+\author{Palomino Auquitayasi \textperiodcentered\ Ccoscco Chahua}
+\institute{Universidad Nacional de San Antonio Abad del Cusco\\
+Escuela Profesional de Ingeniería Informática y de Sistemas\\
+Asignatura: Algoritmos Avanzados\\
+Docente: Mag. Raúl Huillca Huallparimachi}
+\date{Mayo 2026}
+\titlegraphic{\hfill\includegraphics[height=2.2cm]{unsaac_logo.png}\hspace{0.6cm}}
+
+% Pie de página discreto con identidad institucional
+\setbeamerfont{page number in head/foot}{size=\tiny}
+\setbeamercolor{page number in head/foot}{fg=unsaacred!70}
+\setbeamertemplate{frame footer}{%
+    \scriptsize\textcolor{unsaacred!75}{\textbf{UNSAAC}}%
+    \textcolor{unsaacgray!70}{\,$\cdot$\,Algoritmos Avanzados\,$\cdot$\,Caminos Más Cortos}%
+}
+
+%==================================================================
+\begin{document}
+
+% --------- DIAPO 1: PORTADA ---------
+\maketitle
+
+% --------- AGENDA ---------
+\begin{frame}{Agenda}
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \begin{enumerate}
+            \item[\textcolor{unsaacred}{\faMapMarker*}] \textbf{Introducción}\\
+                  {\small\textcolor{unsaacgray!75}{¿Por qué importa el problema?}}
+            \vspace{0.35cm}
+            \item[\textcolor{unsaacred}{\faCalculator}] \textbf{Formulación del Problema}\\
+                  {\small\textcolor{unsaacgray!75}{Definición matemática y variantes}}
+            \vspace{0.35cm}
+            \item[\textcolor{unsaacred}{\faCogs}] \textbf{Algoritmos Clásicos}\\
+                  {\small\textcolor{unsaacgray!75}{BFS · Dijkstra · Bellman-Ford · A* · Bidireccionales}}
+        \end{enumerate}
+        \column{0.5\textwidth}
+        \begin{enumerate}\setcounter{enumi}{3}
+            \item[\textcolor{unsaacred}{\faRocket}] \textbf{Avances Recientes}\\
+                  {\small\textcolor{unsaacgray!75}{Contraction Hierarchies · Duan et al. 2025}}
+            \vspace{0.35cm}
+            \item[\textcolor{unsaacred}{\faLightbulb}] \textbf{Conclusiones}\\
+                  {\small\textcolor{unsaacgray!75}{Síntesis y aprendizajes}}
+        \end{enumerate}
+    \end{columns}
+\end{frame}
+
+%==================================================================
+\section{Introducción}
+%==================================================================
+
+% --------- DIAPO 3: MOTIVACIÓN ---------
+\begin{frame}{¿Por qué importan los caminos más cortos?}
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \textbf{Aplicaciones cotidianas:}
+        \begin{itemize}
+            \item \faMap\ Navegación GPS (Google Maps, Waze)
+            \item \faTruck\ Logística y delivery
+            \item \faNetworkWired\ Ruteo en Internet (OSPF)
+            \item \faRobot\ Robótica móvil
+            \item \faProjectDiagram\ Análisis de redes sociales
+        \end{itemize}
+        \column{0.5\textwidth}
+        \begin{center}
+        \begin{tikzpicture}[
+            scale=0.78, transform shape,
+            calle/.style={line width=2.6pt, gray!55, line cap=round},
+            ruta/.style={line width=2.4pt, unsaacred, line cap=round},
+            inter/.style={circle, draw=unsaacgray!60, fill=white, inner sep=1pt, minimum size=4pt},
+            pin/.style={circle, fill=unsaacred, draw=unsaacdark, line width=0.8pt, minimum size=10pt, inner sep=0pt, font=\scriptsize\bfseries, text=white}
+        ]
+            % Marco-ciudad
+            \fill[unsaacbg, rounded corners=4pt] (-0.3,-0.3) rectangle (6.6,4.8);
+
+            % Calles fondo (rejilla irregular)
+            \draw[calle] (0.2,0.6) -- (6.4,0.6);
+            \draw[calle] (0.2,2.0) -- (6.4,2.0);
+            \draw[calle] (0.2,3.4) -- (6.4,3.4);
+            \draw[calle] (0.2,4.4) -- (6.4,4.4);
+            \draw[calle] (0.7,0.2) -- (0.7,4.6);
+            \draw[calle] (2.4,0.2) -- (2.4,4.6);
+            \draw[calle] (4.1,0.2) -- (4.1,4.6);
+            \draw[calle] (5.8,0.2) -- (5.8,4.6);
+            % Diagonal sugiriendo avenida
+            \draw[calle, opacity=0.55] (0.7,3.4) -- (2.4,2.0) -- (4.1,2.0) -- (5.8,0.6);
+
+            % Intersecciones
+            \foreach \x in {0.7,2.4,4.1,5.8}
+                \foreach \y in {0.6,2.0,3.4,4.4}
+                    \node[inter] at (\x,\y) {};
+
+            % Ruta óptima destacada (s -> t)
+            \draw[ruta] (0.7,3.4) -- (2.4,3.4) -- (2.4,2.0) -- (4.1,2.0) -- (5.8,2.0) -- (5.8,0.6);
+            % Pequeños puntos brillantes a lo largo de la ruta
+            \foreach \p in {(2.4,3.4),(2.4,2.0),(4.1,2.0),(5.8,2.0)}
+                \fill[unsaacred] \p circle (2.3pt);
+
+            % Origen y destino con pin
+            \node[pin] (s) at (0.7,3.4) {s};
+            \node[pin, fill=unsaacdark] (t) at (5.8,0.6) {t};
+
+            % Etiqueta de distancia
+            \node[font=\scriptsize, fill=white, draw=unsaacred!60, rounded corners=2pt,
+                  inner sep=2pt] at (3.5,4.2) {Ruta óptima: \textbf{4 unidades}};
+        \end{tikzpicture}\\[2pt]
+        {\tiny\itshape Red vial simplificada: el algoritmo elige $s\!\to\!t$ de costo mínimo.}
+        \end{center}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{alertblock}{El problema}
+        Dado un grafo ponderado $G = (V, E, w)$ y un origen $s$, encontrar la distancia mínima desde $s$ a todos los demás vértices.
+    \end{alertblock}
+\end{frame}
+
+% --------- DIAPO 4: OBJETIVOS ---------
+\begin{frame}{Objetivos del Proyecto}
+    \textbf{General:}
+    \begin{itemize}
+        \item Comparar empíricamente algoritmos SSSP sobre redes viales reales y grafos sintéticos.
+    \end{itemize}
+    \vspace{0.5cm}
+    \textbf{Específicos:}
+    \begin{enumerate}
+        \item Analizar la complejidad teórica de Dijkstra, A*, Bellman-Ford, BFS y bidireccionales.
+        \item Implementar los seis algoritmos en Python.
+        \item Identificar escenarios donde cada algoritmo destaca.
+        \item Contextualizar el avance reciente de Duan et al. (STOC 2025).
+    \end{enumerate}
+\end{frame}
+
+%==================================================================
+\section{Formulación del Problema}
+%==================================================================
+
+% --------- DIAPO 5: DEFINICIÓN FORMAL ---------
+\begin{frame}{Formulación matemática del SSSP}
+    Sea $G = (V, E, w)$ donde:
+    \begin{itemize}
+        \item $|V| = n$, $|E| = m$
+        \item $w: E \to \mathbb{R}_{\geq 0}$ (caso clásico)
+    \end{itemize}
+    \vspace{0.4cm}
+    \begin{block}{Problema}
+        \[
+            \delta(s, v) = \min_{P \in \mathcal{P}(s,v)} \sum_{e \in P} w(e)
+        \]
+    \end{block}
+    \vspace{0.4cm}
+    Tres variantes principales:
+    \begin{itemize}
+        \item \textbf{SSSP}: una fuente $s$ a todos los vértices.
+        \item \textbf{Point-to-Point (P2P)}: $s \to t$ específico.
+        \item \textbf{APSP}: todos los pares.
+    \end{itemize}
+\end{frame}
+
+% --------- DIAPO 6: GRAFO EJEMPLO ---------
+\begin{frame}{Ejemplo de grafo ponderado}
+    \begin{center}
+    \begin{tikzpicture}[node distance=2.2cm,
+        nodo/.style={circle, draw=unsaacred, line width=1pt, fill=white, minimum size=0.95cm, font=\bfseries, text=unsaacdark},
+        nodoSel/.style={circle, draw=unsaacdark, line width=1.2pt, fill=unsaacred, minimum size=0.95cm, font=\bfseries, text=white},
+        arista/.style={draw=gray!55, line width=1pt},
+        aristaSel/.style={draw=unsaacred, line width=2pt},
+        peso/.style={draw=none, fill=white, font=\small, inner sep=1.5pt},
+        pesoSel/.style={draw=unsaacred!60, fill=white, font=\small\bfseries, text=unsaacdark, inner sep=1.8pt, rounded corners=1pt}]
+        \node[nodoSel] (A) {A};
+        \node[nodo, right of=A] (B) {B};
+        \node[nodo, right of=B] (C) {C};
+        \node[nodo, below of=A] (D) {D};
+        \node[nodo, below of=B] (E) {E};
+        \node[nodoSel, below of=C] (F) {F};
+        % Aristas no óptimas
+        \draw[arista] (A) -- node[peso] {4} (B);
+        \draw[arista] (B) -- node[peso] {2} (C);
+        \draw[arista] (B) -- node[peso] {5} (E);
+        \draw[arista] (C) -- node[peso] {3} (F);
+        \draw[arista] (A) -- node[peso, pos=0.55] {7} (E);
+        % Camino óptimo destacado
+        \draw[aristaSel] (A) -- node[pesoSel] {1} (D);
+        \draw[aristaSel] (D) -- node[pesoSel] {2} (E);
+        \draw[aristaSel] (E) -- node[pesoSel] {1} (F);
+    \end{tikzpicture}
+    \end{center}
+    \begin{itemize}
+        \item \textcolor{unsaacred}{\textbf{Camino más corto $A \to F$}}: $A \to D \to E \to F$ con costo $1+2+1 = \mathbf{4}$.
+        \item Camino directo $A \to B \to C \to F$ tiene costo $4+2+3 = 9$ (no óptimo).
+    \end{itemize}
+\end{frame}
+
+%==================================================================
+\section{Algoritmos Clásicos}
+%==================================================================
+
+% --------- DIAPO 7: TIMELINE ---------
+\begin{frame}{Línea de tiempo del problema SSSP}
+    \begin{center}
+    \begin{tikzpicture}[xscale=1.0]
+        % Eje principal
+        \draw[->, line width=1.4pt, unsaacred] (-0.3,0) -- (13.3,0);
+        % Marcas e hitos
+        \foreach \x/\y/\t/\c in {
+            0/1956/Ford/unsaacgray,
+            2/1958/Bellman/unsaacgray,
+            3.2/1959/Dijkstra/unsaacdark,
+            5/1968/A*/unsaacdark,
+            7/1987/Heap Fib./unsaacgray,
+            8.5/1999/Thorup/unsaacgray,
+            10/2008/Contraction H./unsaacdark,
+            12.5/2025/Duan et al./unsaacred}
+            {
+                \draw[unsaacred, line width=1pt] (\x,-0.12) -- (\x,0.12);
+                \fill[\c] (\x,0) circle (3pt);
+                \node[above,font=\tiny\bfseries, text=\c] at (\x,0.20) {\y};
+                \node[below,font=\tiny\bfseries, rotate=45, anchor=north east, text=\c] at (\x,-0.20) {\t};
+            }
+        % Resaltar el hito 2025
+        \draw[unsaacred, line width=1pt, dashed] (12.5,0.5) -- (12.5,1.2);
+        \node[font=\tiny\bfseries, fill=unsaacred, text=white, rounded corners=2pt, inner sep=2pt] at (12.5,1.4) {¡Rompe la barrera!};
+    \end{tikzpicture}
+    \end{center}
+    \vspace{0.5cm}
+    {\small Más de \textbf{65 años} de investigación activa sobre el mismo problema fundamental.}
+\end{frame}
+
+% --------- DIAPO 8: BFS ---------
+\begin{frame}{Algoritmo 1 — BFS (Breadth-First Search)}
+    \begin{columns}[T]
+        \column{0.55\textwidth}
+        \textbf{Idea:}
+        \begin{itemize}
+            \item Explora por niveles desde el origen.
+            \item Cola FIFO.
+            \item Solo válido para grafos \textbf{sin pesos} (o pesos unitarios).
+        \end{itemize}
+        \vspace{0.3cm}
+        \textbf{Complejidad:} $\bigO(n + m)$
+        \vspace{0.3cm}
+        \textbf{Cuándo usarlo:}
+        \begin{itemize}
+            \item Caminos en grafos no ponderados.
+            \item Baseline para comparaciones.
+        \end{itemize}
+        \column{0.45\textwidth}
+        \begin{block}{Pseudocódigo}
+        \small
+        \begin{algorithmic}[1]
+            \State $d[s] \gets 0$
+            \State $Q \gets [s]$
+            \While{$Q \neq \emptyset$}
+                \State $u \gets Q.\text{popleft}()$
+                \ForAll{vecino $v$ de $u$}
+                    \If{$d[v] = \infty$}
+                        \State $d[v] \gets d[u]+1$
+                        \State $Q.\text{append}(v)$
+                    \EndIf
+                \EndFor
+            \EndWhile
+        \end{algorithmic}
+        \end{block}
+    \end{columns}
+    \note{Recordar: BFS es el caso base. Sirve para verificar correctitud de los demás algoritmos en grafos uniformes y como punto de comparación.}
+\end{frame}
+
+% --------- DIJKSTRA ---------
+\begin{frame}{Algoritmo 2 — Dijkstra (1959)}
+    \textbf{Idea:} en cada paso, extraer el vértice con \emph{distancia tentativa mínima} y relajar sus aristas.
+    \vspace{0.25cm}
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        \begin{block}{Relajación}
+            \[
+                d(v) \gets \min\{d(v),\ d(u) + w(u,v)\}
+            \]
+        \end{block}
+        \textbf{Complejidad:}
+        \begin{itemize}
+            \item Heap binario: $\bigO((n+m) \log n)$
+            \item Heap Fibonacci: $\bigO(m + n \log n)$
+        \end{itemize}
+        \column{0.5\textwidth}
+        \textbf{Requisitos:} pesos $\geq 0$.\\[2pt]
+        \textbf{Estructura clave:} min-heap.\\[2pt]
+        \textbf{Limitación:} falla con pesos negativos.
+    \end{columns}
+    \vspace{0.25cm}
+    \begin{alertblock}{Punto clave}
+        Es \textbf{voraz} y \textbf{óptimo} para pesos no negativos: una vez extraído un nodo del heap, su distancia ya es definitiva.
+    \end{alertblock}
+    \note{Enfatizar: Dijkstra es el algoritmo \emph{de facto} para GPS. Mencionar que es voraz (greedy) y que la garantía de optimalidad viene del invariante de que los pesos son no negativos.}
+\end{frame}
+
+% --------- DIJKSTRA PSEUDOCÓDIGO ---------
+\begin{frame}{Dijkstra — Pseudocódigo}
+    \begin{algorithm}[H]
+    \caption{Dijkstra con heap binario}
+    \begin{algorithmic}[1]
+        \State $d[v] \gets \infty$ para todo $v$; $d[s] \gets 0$
+        \State $Q \gets$ MinHeap con $(0, s)$
+        \While{$Q \neq \emptyset$}
+            \State $(d_u, u) \gets \text{extractMin}(Q)$
+            \If{$d_u > d[u]$} \textbf{continue} \Comment{entrada obsoleta}\EndIf
+            \ForAll{arista $(u,v)$ con peso $w$}
+                \If{$d[u] + w < d[v]$}
+                    \State $d[v] \gets d[u] + w$ \Comment{\textcolor{unsaacred}{relajación}}
+                    \State $\text{insert}(Q, (d[v], v))$
+                \EndIf
+            \EndFor
+        \EndWhile
+    \end{algorithmic}
+    \end{algorithm}
+    \vspace{-0.2cm}
+    {\footnotesize\itshape Las dos líneas marcadas en rojo son el \textbf{corazón} del algoritmo.}
+    \note{Pausar en la línea de relajación. Esa es LA línea clave. El resto es mantener el heap y descartar entradas obsoletas (lazy deletion).}
+\end{frame}
+
+% --------- BELLMAN-FORD ---------
+\begin{frame}{Algoritmo 3 — Bellman-Ford (1956-1958)}
+    \textbf{Idea:} relajar TODAS las aristas $n-1$ veces.
+    \vspace{0.3cm}
+    \begin{columns}[T]
+        \column{0.55\textwidth}
+        \textbf{Ventajas:}
+        \begin{itemize}
+            \item \faCheck\ Maneja pesos \textbf{negativos}.
+            \item \faCheck\ Detecta ciclos negativos.
+            \item \faCheck\ Estructura simple (sin heap).
+        \end{itemize}
+        \vspace{0.3cm}
+        \textbf{Desventaja:}
+        \begin{itemize}
+            \item \faTimes\ Lento: $\bigO(n \cdot m)$.
+        \end{itemize}
+        \column{0.45\textwidth}
+        \begin{block}{Idea clave}
+            Tras $n-1$ pasadas, todas las distancias son correctas si no hay ciclos negativos.
+        \end{block}
+        \textbf{Uso típico:}
+        \begin{itemize}
+            \item Ruteo distribuido (RIP).
+            \item Detección de arbitraje en finanzas.
+        \end{itemize}
+    \end{columns}
+    \note{Mencionar que en redes viales reales rara vez se usa porque es lento, pero en RIP (Routing Information Protocol) es estándar porque maneja la naturaleza distribuida del problema.}
+\end{frame}
+
+% --------- A* ---------
+\begin{frame}{Algoritmo 4 — A* (Hart, Nilsson, Raphael 1968)}
+    \textbf{Idea:} Dijkstra guiado por una heurística $h(v)$ que estima el costo restante hasta $t$.
+    \vspace{0.2cm}
+    \begin{block}{Función de evaluación}
+        \[
+            f(v) = g(v) + h(v)
+        \]
+        $g(v)$ = costo real desde $s$ \quad·\quad $h(v)$ = estimación a $t$.
+    \end{block}
+    \vspace{0.15cm}
+    \textbf{Condiciones sobre $h$:}
+    \begin{itemize}
+        \item \textbf{admisible}: $h(v) \leq \delta(v, t)$ para todo $v$.
+        \item \textbf{consistente}: $h(u) \leq w(u,v) + h(v)$.
+    \end{itemize}
+    \vspace{0.15cm}
+    \begin{alertblock}{Punto clave}
+        En redes viales, $h$ = distancia \emph{Haversine} hace que A* explore \textbf{muchos menos nodos} que Dijkstra hacia el mismo destino.
+    \end{alertblock}
+    \note{Comparar visualmente: Dijkstra explora en \emph{todas direcciones} (círculo); A* explora dirigido hacia $t$ (elipse alargada). Mostrar esto con las manos si es necesario.}
+\end{frame}
+
+% --------- DIAPO 13: HAVERSINE ---------
+\begin{frame}{Heurística geográfica: Haversine}
+    \begin{block}{Fórmula}
+    \[
+        h(u,v) = 2R \arcsin\sqrt{\sin^2\left(\frac{\Delta\phi}{2}\right) + \cos\phi_u \cos\phi_v \sin^2\left(\frac{\Delta\lambda}{2}\right)}
+    \]
+    \end{block}
+    \vspace{0.3cm}
+    Donde:
+    \begin{itemize}
+        \item $R = 6371$ km (radio terrestre)
+        \item $\phi$ = latitud, $\lambda$ = longitud
+        \item $\Delta\phi = \phi_v - \phi_u$, $\Delta\lambda = \lambda_v - \lambda_u$
+    \end{itemize}
+    \vspace{0.3cm}
+    \textbf{Por qué es admisible:} la distancia en línea recta sobre la esfera \emph{nunca} es mayor que la distancia recorrida por las calles.
+    \note{Esta es la heurística que vamos a usar en nuestro código Python. Las coordenadas vienen directamente de OSMnx en formato (lat, lon).}
+\end{frame}
+
+% --------- DIAPO 14: BIDIRECCIONAL ---------
+\begin{frame}{Algoritmo 5 \& 6 — Búsqueda Bidireccional (Pohl, 1971)}
+    \textbf{Idea:} ejecutar dos búsquedas simultáneas.
+    \vspace{0.3cm}
+    \begin{columns}[T]
+        \column{0.45\textwidth}
+        \begin{center}
+        \begin{tikzpicture}[scale=0.85, transform shape]
+            % Frontera forward (expansión desde s)
+            \fill[unsaacred!18, draw=unsaacred, line width=0.6pt] (0,0) circle (1.5);
+            \fill[unsaacred!28, draw=unsaacred, line width=0.6pt] (0,0) circle (1.05);
+            \fill[unsaacred!40, draw=unsaacred, line width=0.6pt] (0,0) circle (0.6);
+            % Frontera backward (expansión desde t)
+            \fill[unsaacdark!18, draw=unsaacdark, line width=0.6pt] (4,0) circle (1.5);
+            \fill[unsaacdark!28, draw=unsaacdark, line width=0.6pt] (4,0) circle (1.05);
+            \fill[unsaacdark!40, draw=unsaacdark, line width=0.6pt] (4,0) circle (0.6);
+
+            % Nodos s y t
+            \node[circle, fill=unsaacred, text=white, font=\bfseries, minimum size=0.55cm, inner sep=0pt] at (0,0) {s};
+            \node[circle, fill=unsaacdark, text=white, font=\bfseries, minimum size=0.55cm, inner sep=0pt] at (4,0) {t};
+
+            % Flechas de avance
+            \draw[->, unsaacred, line width=1.2pt] (0.4,0.9) to[bend left=15] (1.7,0.9);
+            \draw[->, unsaacdark, line width=1.2pt] (3.6,0.9) to[bend right=15] (2.3,0.9);
+
+            % Punto de encuentro
+            \node[star, star points=5, fill=unsaacgold, draw=unsaacdark, minimum size=0.55cm, inner sep=0pt] at (2,0) {};
+            \node[font=\tiny, below=2pt] at (2,-1.7) {Punto de encuentro};
+        \end{tikzpicture}
+        \end{center}
+        \column{0.55\textwidth}
+        \textbf{Ventaja teórica:}
+        \[
+            \bigO(b^d) \longrightarrow \bigO(2 b^{d/2})
+        \]
+        donde $b$ es factor de ramificación.
+        \vspace{0.3cm}
+        \textbf{Variantes:}
+        \begin{itemize}
+            \item Bidirectional Dijkstra
+            \item Bidirectional A* (más complejo, requiere criterio especial de parada)
+        \end{itemize}
+    \end{columns}
+    \note{Intuición: si dos buscadores caminan uno hacia el otro, cada uno camina la mitad. El truco está en decidir cuándo parar — no basta con que se toquen.}
+\end{frame}
+
+%==================================================================
+\section{Avances Recientes}
+%==================================================================
+
+% --------- DIAPO 15: CONTRACTION HIERARCHIES ---------
+\begin{frame}{Contraction Hierarchies (Geisberger et al., 2008)}
+    \textbf{Idea:} preprocesar el grafo añadiendo \emph{atajos} (shortcuts).
+    \vspace{0.3cm}
+    \begin{itemize}
+        \item Contraer nodos en orden de importancia.
+        \item Cuando se contrae $v$, agregar un atajo $(u, w)$ si era el camino más corto a través de $v$.
+        \item En consulta: Dijkstra bidireccional restringido a aristas \emph{ascendentes}.
+    \end{itemize}
+    \vspace{0.3cm}
+    \begin{alertblock}{Resultado práctico}
+        Consultas en \textbf{microsegundos} sobre redes de \emph{millones} de nodos. Es la base de OSRM, GraphHopper, y motores comerciales.
+    \end{alertblock}
+    \note{Aclarar: \emph{no implementamos} CH en este proyecto. Lo mencionamos porque es lo que usan Google Maps, Waze, OSRM, etc. — pero requiere preprocesamiento pesado.}
+\end{frame}
+
+% --------- DIAPO 16: DUAN ET AL. 2025 ---------
+\begin{frame}{El avance teórico de 2025: Duan et al.}
+    \begin{center}
+        \textit{``Breaking the Sorting Barrier for Directed Single-Source Shortest Paths''}\\
+        \small Duan, Mao, Mao, Shu, Yin — STOC 2025
+    \end{center}
+    \vspace{0.4cm}
+    \begin{block}{Resultado}
+        Algoritmo determinista en $\bigO(m \log^{2/3} n)$ para SSSP en grafos dirigidos con pesos reales no negativos.
+    \end{block}
+    \vspace{0.4cm}
+    \textbf{¿Por qué es importante?}
+    \begin{itemize}
+        \item Durante 65 años se creyó que $\bigO(m + n \log n)$ era óptimo.
+        \item Este es el \textbf{primer} resultado que rompe la barrera del ordenamiento.
+        \item Demuestra que \textbf{Dijkstra NO es óptimo}.
+    \end{itemize}
+    \note{Este es el paper estrella del profesor. NO lo implementamos (es muy complejo). Sólo lo mencionamos como horizonte teórico. STOC = Symposium on Theory of Computing — la conferencia más prestigiosa en algoritmos.}
+\end{frame}
+
+% --------- DIAPO 17: COMPARACIÓN DE COMPLEJIDADES ---------
+\begin{frame}{Comparación de Complejidades}
+    \begin{table}
+    \centering
+    \small
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Algoritmo} & \textbf{Complejidad} & \textbf{Año} \\
+        \midrule
+        BFS & $\bigO(n+m)$ & --- \\
+        Dijkstra (heap binario) & $\bigO((n+m) \log n)$ & 1959 \\
+        Dijkstra (heap Fibonacci) & $\bigO(m + n \log n)$ & 1987 \\
+        Bellman-Ford & $\bigO(n m)$ & 1958 \\
+        A* (peor caso) & $\bigO((n+m) \log n)$ & 1968 \\
+        Bidirectional Dijkstra & $\bigO((n+m) \log n)/2$ esp. & 1971 \\
+        Contraction Hierarchies & $\bigO(\log^2 n)$ consulta & 2008 \\
+        \rowcolor{unsaacred!18}
+        \textbf{Duan et al.} & $\bigO(m \log^{2/3} n)$ & \textbf{2025} \\
+        \bottomrule
+    \end{tabular}
+    \end{table}
+\end{frame}
+
+%==================================================================
+\section{Conclusiones}
+%==================================================================
+
+% --------- CONCLUSIONES ---------
+\begin{frame}{Conclusiones}
+    \begin{enumerate}
+        \item El problema SSSP sigue siendo un área de investigación \textbf{activa} 65 años después.
+        \item En la práctica, \textbf{Dijkstra y A*} siguen siendo los más usados, aunque CH y CRP los superan en consultas repetidas.
+        \item El resultado de \textbf{Duan et al. (2025)} rompe una barrera histórica pero su impacto práctico aún está por verse.
+        \item Para nuestra evaluación experimental, las \textbf{variantes bidireccionales} y \textbf{A* con Haversine} son las más prometedoras.
+    \end{enumerate}
+    \note{Cerrar conectando con el objetivo del curso: vimos algoritmos clásicos (60 años) y un avance reciente (2025); en las próximas entregas validamos empíricamente sobre redes viales del Cusco.}
+\end{frame}
+
+% --------- DIAPO 25: GRACIAS ---------
+\begin{frame}[standout]
+    \begin{center}
+        \includegraphics[height=2.3cm]{unsaac_logo.png}\\[0.4cm]
+        {\Huge\bfseries ¿Preguntas?}\\[0.45cm]
+        {\small Gracias por su atención.}\\[0.55cm]
+        {\tiny Palomino Auquitayasi \textperiodcentered\ Ccoscco Chahua\\
+        \vspace{2pt}
+        UNSAAC \textperiodcentered\ Algoritmos Avanzados \textperiodcentered\ 2026}
+    \end{center}
+\end{frame}
+
+\end{document}

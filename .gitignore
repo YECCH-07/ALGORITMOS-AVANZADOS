@@ -1,0 +1,47 @@
+# LaTeX
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.nav
+*.snm
+*.vrb
+*.xdv
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+
+# Cache OSMnx
+cache/
+
+# Resultados experimentales generados
+codigo/resultados_benchmark.csv
+codigo/resultados/*.csv
+codigo/resultados/*.png
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# VS Code
+.vscode/settings.json
+.vscode/launch.json
+
+# Datos descargados
+codigo/datos/cache/
+codigo/datos/dimacs/*.gr
+codigo/datos/dimacs/*.co

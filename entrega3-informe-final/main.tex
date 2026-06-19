@@ -1,0 +1,148 @@
+%==================================================================
+% Entrega N°3: Informe Final y Resultados (Formato IEEE)
+% Fecha: 03 de agosto de 2026
+%==================================================================
+
+\documentclass[conference,a4paper]{IEEEtran}
+
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{subcaption}
+
+\newcommand{\bigO}{\mathcal{O}}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=green!50!black,
+    urlcolor=red!60!black
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Teorema}
+\newtheorem{lemma}{Lema}
+\newtheorem{definition}{Definición}
+
+\begin{document}
+
+\title{Análisis Comparativo de Algoritmos de Búsqueda de Caminos Más Cortos en Redes Viales Reales:\\
+Evaluación Empírica de Dijkstra, A*, Bellman-Ford y sus Variantes Bidireccionales\\
+\large{Informe Final}}
+
+\author{
+    \IEEEauthorblockN{Jose Ramiro Palomino Auquitayasi}
+    \IEEEauthorblockA{Escuela Profesional de Ingeniería Informática y de Sistemas\\
+    Universidad Nacional de San Antonio Abad del Cusco\\
+    Cusco, Perú\\
+    Email: 154636@unsaac.edu.pe}
+    \and
+    \IEEEauthorblockN{Yeison Emerson Ccoscco Chahua}
+    \IEEEauthorblockA{Escuela Profesional de Ingeniería Informática y de Sistemas\\
+    Universidad Nacional de San Antonio Abad del Cusco\\
+    Cusco, Perú\\
+    Email: 184193@unsaac.edu.pe}
+}
+
+\maketitle
+
+\begin{abstract}
+TODO: Abstract final con resultados concretos (ej. ``A* es 5.3× más rápido que Dijkstra en Manhattan, mientras que Bidirectional Dijkstra reduce nodos explorados en un 47\%'').
+\end{abstract}
+
+\begin{IEEEkeywords}
+Caminos más cortos, SSSP, Dijkstra, A*, Bellman-Ford, búsqueda bidireccional, redes viales, OpenStreetMap, evaluación empírica.
+\end{IEEEkeywords}
+
+\section{Introducción}
+\label{sec:introduccion}
+TODO: Versión final pulida.
+
+\section{Trabajos Relacionados}
+\label{sec:trabajos_relacionados}
+TODO: Estado del arte revisado.
+
+\section{Fundamentos Teóricos}
+\label{sec:fundamentos}
+TODO: Definiciones formales, complejidades, demostraciones de correctitud y optimalidad.
+
+\subsection{Optimalidad de Dijkstra}
+TODO: Demostración formal.
+
+\subsection{Admisibilidad de la heurística Haversine}
+TODO: Prueba.
+
+\subsection{Cota inferior teórica}
+TODO: Discutir si Dijkstra es óptimo (mencionar Duan et al. 2025).
+
+\section{Algoritmos Implementados}
+\label{sec:algoritmos}
+TODO: Descripción detallada de cada algoritmo + pseudocódigo + análisis.
+
+\section{Metodología Experimental}
+\label{sec:metodologia}
+
+\subsection{Datasets}
+TODO: Tabla completa con todos los datasets, su tamaño, fuente, características.
+
+\subsection{Plataforma de ejecución}
+TODO: Hardware, OS, Python version, librerías.
+
+\subsection{Protocolo experimental}
+TODO: Número de ejecuciones, cómo se promedian, análisis estadístico (t-test, ANOVA, intervalos de confianza).
+
+\section{Resultados Experimentales}
+\label{sec:resultados}
+
+\subsection{Tiempos de ejecución}
+TODO: Tablas y gráficas.
+
+\subsection{Escalabilidad}
+TODO: Análisis de cómo crece el tiempo con $n$ y $m$.
+
+\subsection{Nodos explorados}
+TODO: Mostrar la ventaja de A* y bidireccionales.
+
+\subsection{Análisis sobre redes viales reales}
+TODO: Resultados específicos en Cusco, Lima, Manhattan.
+
+\subsection{Visualización de rutas}
+TODO: Mapas con las rutas pintadas (figura).
+
+\section{Discusión}
+\label{sec:discusion}
+
+\subsection{¿Cuándo usar cada algoritmo?}
+TODO: Guía práctica basada en los resultados.
+
+\subsection{Limitaciones del estudio}
+TODO: Honesto sobre limitaciones.
+
+\subsection{Comparación con la cota teórica de Duan et al.}
+TODO: Discutir si valdría la pena implementar el algoritmo $\bigO(m \log^{2/3} n)$.
+
+\section{Conclusiones}
+\label{sec:conclusiones}
+TODO: Conclusiones finales.
+
+\section{Trabajo Futuro}
+\label{sec:trabajo_futuro}
+TODO: Sugerencias de extensión.
+
+\section*{Agradecimientos}
+Agradecemos al Mag. Raúl Huillca Huallparimachi por su guía durante el desarrollo de este proyecto.
+
+\bibliographystyle{IEEEtran}
+\bibliography{../entrega1-estado-del-arte/references}
+
+\end{document}
